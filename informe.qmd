@@ -1,0 +1,44 @@
+---
+title: "Análisis computacional de texto"
+author:
+  - name: Renato De Luca Escobar
+  - name: Elena Yañez Rodríguez
+date: today
+lang: "es"
+fontsize: 10.5pt
+format:
+  pdf:
+    toc: false
+    number-sections: true
+    geometry: margin=2.5cm
+    pdf-engine: xelatex
+    mainfont: "Times New Roman"
+    keep-tex: false
+bibliography: bib.bib
+csl: apa.csl
+editor: source
+execute:
+  echo: false
+---
+
+# Punto de Partida 
+Explicar el modelo de @wright_social_2005
+
+
+# Procedimiento
+
+Descripción ODD completa. Experimento en
+BehaviorSpace con al menos dos valores del parámetro
+clave y al menos 10 repeticiones por valor; se informan
+todos los parámetros, también los que no variaron.
+
+# Resultados
+ Media y dispersión por configuración, con un gráfico que
+muestre las corridas y no solo el promedio. Análisis en R.
+
+# Prueba de robustez 
+Cambiar un supuesto o una regla y mostrar si el patrón se
+mantiene.
+
+# Archivos de respaldo 
+.nlogox, CSV de BehaviorSpace y script de R.
