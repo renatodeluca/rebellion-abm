@@ -16,8 +16,8 @@ format:
     pdf-engine: xelatex
     mainfont: "Times New Roman"
     keep-tex: false
-bibliography: bib.bib
-csl: apa.csl
+bibliography: refs/bib.bib
+csl: refs/apa.csl
 reference-section-title: Referencias
 editor: source
 execute:

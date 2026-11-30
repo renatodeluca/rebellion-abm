@@ -1,8 +1,15 @@
 # Análisis computacional de texto
 
-Proyecto sobre el modelo social de la arquitectura del capitalismo (Wright).
+En el siguiente repositorio se encuentra un modelo basado en agentes (ABM), realizado en el software NetLogo, en el marco del curso "Introducción a la Ciencia Social Computacional", realizado por el [Dr. Mauricio Salgado](https://facso.uchile.cl/sociologia/cuerpo-academico/mauricio-salgado)
 
-## Estructura del repositorio (working tree)
+El trabajo ha sido realizado por
+
+- Renato De Luca Escobar
+- Elena Yañez Rodríguez
+
+El modelo intenta aplicar el mecanismo formulado por Wright (2005).
+
+## Working tree
 
 ```text
 social-architecture-capitalism/
@@ -25,3 +32,8 @@ social-architecture-capitalism/
 - **`process/`**: scripts de procesamiento y análisis.
 - **`output/`**: productos generados (informe PDF, CSVs de BehaviorSpace, etc.).
 - **`refs/`**: referencias bibliográficas y estilo de citación.
+
+
+# Referencias
+
+Wright, I. (2005). The Social Architecture of Capitalism.Physica A: Statistical Mechanics and Its Applica-tions,346(3-4), 589-620.https://doi.org/10.1016/j.physa.2004.08.0062
