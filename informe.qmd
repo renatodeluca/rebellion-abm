@@ -35,6 +35,9 @@ Relevancia argumentada con al
 menos dos referencias, una del
 curso.
 
+
+![](input/coleman.png){width=80%}
+
 Mecanismo especificado
 con uno de los dos esquemas (I
 → M → R o barco de Coleman),
