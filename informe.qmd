@@ -5,17 +5,20 @@ author:
   - name: Elena Yañez Rodríguez
 date: today
 lang: "es"
-fontsize: 10.5pt
+fontsize: 11pt
+linestretch: 1.5
 format:
   pdf:
     toc: false
-    number-sections: true
+    number-sections: false
+    papersize: letter
     geometry: margin=2.5cm
     pdf-engine: xelatex
     mainfont: "Times New Roman"
     keep-tex: false
 bibliography: bib.bib
 csl: apa.csl
+reference-section-title: Referencias
 editor: source
 execute:
   echo: false
@@ -25,20 +28,75 @@ execute:
 Explicar el modelo de @wright_social_2005
 
 
-# Procedimiento
+Una sola pregunta, acotada
+y respondida con la evidencia
+que el proyecto produce.
+Relevancia argumentada con al
+menos dos referencias, una del
+curso.
+
+Mecanismo especificado
+con uno de los dos esquemas (I
+→ M → R o barco de Coleman),
+con actores, acciones o reglas y
+resultado agregado explícitos.
+Identifica el supuesto del que
+más depende la respuesta y lo
+vincula con la literatura.
+
+
+# Procedimiento y metodología
 
 Descripción ODD completa. Experimento en
 BehaviorSpace con al menos dos valores del parámetro
 clave y al menos 10 repeticiones por valor; se informan
 todos los parámetros, también los que no variaron.
 
+Argumenta por qué el
+enfoque elegido permite
+responder la pregunta y por
+qué no el otro, con razones
+sustantivas sobre lo que cada
+uno permite y no permite.
+
+Cumple los mínimos
+del enfoque. Decisiones
+documentadas y justificadas.
+Con los archivos entregados se
+puede repetir el trabajo y
+obtener los mismos resultados.
+
 # Resultados
  Media y dispersión por configuración, con un gráfico que
 muestre las corridas y no solo el promedio. Análisis en R.
+
+# Reproducibilidad
+
+Cumple los mínimos
+del enfoque. Decisiones
+documentadas y justificadas.
+Con los archivos entregados se
+puede repetir el trabajo y
+obtener los mismos resultados.
+
 
 # Prueba de robustez 
 Cambiar un supuesto o una regla y mostrar si el patrón se
 mantiene.
 
-# Archivos de respaldo 
+Distingue qué muestran
+los resultados, cuán robustos
+son y qué no permiten afirmar.
+Discute al menos dos
+amenazas a la validez propias
+del enfoque. Conclusión del
+tamaño de la evidencia
+
+
+Identifica los riesgos éticos
+concretos del proyecto y cómo
+se abordaron o abordarían
+
+
+# Archivos de Respaldo
 .nlogox, CSV de BehaviorSpace y script de R.
