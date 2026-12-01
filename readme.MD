@@ -1,6 +1,6 @@
-# Análisis computacional de texto
+# ABM en base al modelo de Wright
 
-En el siguiente repositorio se encuentra un modelo basado en agentes (ABM), realizado en el software NetLogo, en el marco del curso "Introducción a la Ciencia Social Computacional", realizado por el [Dr. Mauricio Salgado](https://facso.uchile.cl/sociologia/cuerpo-academico/mauricio-salgado)
+En el siguiente repositorio se encuentra un modelo basado en agentes (ABM), realizado en el software [NetLogo](https://www.netlogo.org/) en el marco del curso "Introducción a la Ciencia Social Computacional", realizado por el [Dr. Mauricio Salgado](https://facso.uchile.cl/sociologia/cuerpo-academico/mauricio-salgado)
 
 El trabajo ha sido realizado por
 
@@ -32,6 +32,10 @@ social-architecture-capitalism/
 - **`process/`**: scripts de procesamiento y análisis.
 - **`output/`**: productos generados (informe PDF, CSVs de BehaviorSpace, etc.).
 - **`refs/`**: referencias bibliográficas y estilo de citación.
+
+# Repositorio
+
+El trabajo se almacena en el siguiente enlace de [GitHub](https://github.com/renatodeluca/social-architecture-capitalism)
 
 
 # Referencias

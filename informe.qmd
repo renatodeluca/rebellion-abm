@@ -1,5 +1,5 @@
 ---
-title: "Análisis computacional de texto"
+title: "ABM en base al modelo de Wright"
 author:
   - name: Renato De Luca Escobar
   - name: Elena Yañez Rodríguez
@@ -25,13 +25,40 @@ execute:
 ---
 
 # Punto de Partida 
-Explicar el modelo de @wright_social_2005
 
+Este trabajo se basa en el mecanismo propuesto por @wright_social_2005. El autor, realiza una simulación de agentes que busca reproducir ciertas regularidades estadísticas del capitalismo usando la relación capitalistas-trabajadores y la circulación de dinero.
+
+Su modelo se compone de:
+
+- "N" actores (1.000 en el artículo) que representan a capitalistas y trabajadores.
+- Cantidad fija de dinero "M" (100.000 monedas).
+
+En este sentido, cada actor tiene dos atributos, uno que indica cuanto dinero tiene y otro que indica quién es su empleador. A partir de estos atributos, surgen tres clases, que no son fijas y van cambiando a lo largo del tiempo:
+
+- Capitalistas: aquellos que tienen al menos un trabajador a su cargo.
+- Trabajadores: aquellos que tienen un empleador.
+- Desempleados: aquellos que no tienen un empleador ni empleados
+
+Además, el modelo consta de cinco reglas que determinan el comportamiento de los agentes y la evolución del sistema:
+
+1) Contratación (H1): Si el actor está desempleado, busca empleador. Los empleadores escogen con probabilidad proporcional a su dinero, y el elegido contrata solo si tiene más que el salario medio. Además, dos desempelados pueden formar una empresa nueva.
+2) Gasto (E1): Otro actor gasta al azar una fracción aleatoria de su dinero, que va a un fondo común de valor de mercado por el que compiten las empresas.
+3) Venta (M1): Si el actor pertenece a una empresa, extrae una parte aleatoria de ese fondo para el capitalista. Una empresa con más empleados muestrea el mercado más veces, y por lo tanto, de allí proviene su ingreso (ley del valor).
+4) Despido (F1): Si el capitalista no tiene el dinero suficiente para pagar el salario, despide a un trabajador al azar. Si despide a todos, la empresa desaparece.
+5) Pago de salarios (W1): El capitalista paga a cada empleado un salario aleatorio entre 10 a 90 monedas.
+
+Cabe recalcar que un mes son N pasos y un año son 12 meses. En este sentido, el modelo es una mezcla de restricciones, pues nadie decide racionalmente, ya que, cada actor elige al azar entre lo que su clase y su dinero le permitan.
+
+El modelo de @wright_social_2005, parte de la distinción de @marx_contribucion_1981 entre fuerzas de producción y relaciones de producción. Este enfoque abstrae por completo las fuerzas de producción (mercancías y técnica) y retiene solo las relaciones. Aún así, reproduce muchas regularidades empíricas del capitalismo. La conclusión de @wright_social_2005 es que las regularidades dependen de rasgos estructurales muy generales, rechazando la idea de las subjetividades psicológicas individuales y también los aspectos técnicos.
+
+A partir del modelo propuesto por @wright_social_2005, se busca responder la pregunta: **LLENAR**
+
+Para esquematizar el modelo, se propone el uso del esquema de barco de Coleman, donde se identifican los actores, las acciones y el resultado agregado. En la primera transición
 
 Una sola pregunta, acotada
 y respondida con la evidencia
 que el proyecto produce.
-Relevancia argumentada con al
+Relevancia argumentada con al 
 menos dos referencias, una del
 curso.
 
