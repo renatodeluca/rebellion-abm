@@ -53,7 +53,8 @@ El modelo de @wright_social_2005, parte de la distinción de @marx_contribucion_
 
 A partir del modelo propuesto por @wright_social_2005, se busca responder la pregunta: **LLENAR**
 
-Para esquematizar el modelo, se propone el uso del esquema de barco de Coleman, donde se identifican los actores, las acciones y el resultado agregado. En la primera transición
+Para esquematizar el modelo, se propone el uso del esquema de barco de @coleman_foundations_1990, donde se identifican cuatro transiciones. La primera transición va de lo macro a lo micro y corresponde al mecanismo situacional, es decir, las condiciones estructurales (A) moldean el contexto, los incentivos, los recursos y las creencias de los individuos (B). La segunda transición va de lo micro a lo micro y corresponde al mecanismo de formación de la acción, en este sentido, a partir de esas condiciones, los individuos deciden y actúan (C), es decir, las condiciones individuales (B) se traducen en acciones o resultados individuales (C). La tercera transición va de lo micro a lo macro y corresponde al mecanismo de transformación, las acciones individuales se agregan o se combinan y producen un resultado colectivo (D). Por último, la cuarta transición es la relación macro-macro. En este caso, un fenómeno macro A se asocia con un fenómeno macro B posterior (D). Para @coleman_foundations_1990, esta relación sólo se explica completamente al pasar por las tres transiciones anteriores. Todo esto se refleja en el esquema a continuación:
+
 
 Una sola pregunta, acotada
 y respondida con la evidencia
@@ -61,6 +62,8 @@ que el proyecto produce.
 Relevancia argumentada con al 
 menos dos referencias, una del
 curso.
+
+
 
 
 ![](input/coleman.png){width=80%}
