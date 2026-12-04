@@ -13,17 +13,36 @@ El modelo intenta aplicar el mecanismo formulado por Wright (2005).
 
 ```text
 social-architecture-capitalism/
+├── .Rprofile                       # Configuración de R
 ├── informe.qmd                     # Documento fuente Quarto del informe
+├── informe.pdf                     # Informe renderizado (raíz)
+├── README.md
 ├── input/
-│   └── Pauta_Proyecto_Final.pdf    # Enunciado/pauta del proyecto
+│   ├── Pauta_Proyecto_Final.pdf    # Enunciado/pauta del proyecto
+│   ├── coleman1.png
+│   ├── coleman2.png
+│   └── abm/
+│       ├── sindicatos-chile-huelgas-KH.nlogox
+│       ├── sindicatos-chile-huelgas-KH experiment 2-spreadsheet.csv
+│       └── sindicatos-chile-huelgas-KH experiment 2-stats.csv
 ├── process/
 │   └── analisis.R                  # Script de análisis en R
 ├── output/
-│   └── informe.pdf                 # Informe final renderizado
+│   ├── informe.pdf                 # Informe final renderizado
+│   ├── avg_duration.png
+│   ├── avg_strength.png
+│   ├── events.png
+│   ├── firms_on_strike.png
+│   ├── max_peak.png
+│   ├── session_info.txt
+│   └── tabla_descriptiva.csv
 ├── refs/
 │   ├── apa.csl                     # Estilo de citas APA
 │   └── bib.bib                     # Base bibliográfica
-└── README.md
+├── readme_files/                   # Recursos generados al renderizar el README
+├── readme.html                     # README renderizado
+├── renv/                           # Entorno de renv (paquete para reproducibilidad de R)
+└── renv.lock                       # Lockfile de dependencias de R
 ```
 
 ## Descripción de carpetas
