@@ -58,7 +58,7 @@ Las reglas que determinan el comportamiento de los agentes son las siguientes:
 
 Cabe recalcar que los agentes no conocen el estado global del sistema y todos calculan costos y beneficios solo a partir de lo que ocurre en su empresa. La decisión de huelga es sincrónica, ya que todos los trabajadores deciden sobre el mismo estado de la ronda antes de actualizarse, mientras que la afiliación sindical se procesa de forma secuencial en orden aleatorio, de modo que cada decisión puede alterar las condiciones de las siguientes.
 
-A partir del modelo propuesto por @kim_computational_2011, se busca responder: ¿mediante qué mecanismos la desigualdad salarial se traduce en huelgas, y cómo alteran ese proceso las reglas de formación de sindicatos y la protección sindical? En particular, ¿en qué medida el cuórum, al limitar qué trabajadores pueden constituir sindicato según el tamaño de su empresa , reduce el riesgo percibido de despido de los afiliados y, al agregarse, cambia la frecuencia, intensidad y duración de las huelgas?
+A partir del modelo propuesto por @kim_computational_2011 y nuestras modificaciones, se busca responder: ¿mediante qué mecanismos la desigualdad salarial se traduce en huelgas, y cómo alteran ese proceso las reglas de formación de sindicatos y la protección sindical? En particular, ¿en qué medida el cuórum, al limitar qué trabajadores pueden constituir sindicato según el tamaño de su empresa , reduce el riesgo percibido de despido de los afiliados y, al agregarse, cambia la frecuencia, intensidad y duración de las huelgas?
 
 
 # Mecanismo
@@ -99,6 +99,23 @@ documentadas y justificadas.
 Con los archivos entregados se
 puede repetir el trabajo y
 obtener los mismos resultados.
+
+
+## Descripcion del modelo:
+
+1. Propósito y patrones: explorar mediante qué mecanismos la desigualdad salarial produce huelgas y cómo el cuórum y la protección sindical modifican esa relación. Patrones a reproducir: más desigualdad, huelgas más frecuentes, intensas y persistentes @kim_computational_2011, y un número de sindicatos por empresa acotado por el cuórum.
+2. Entidades, variables de estado y escalas: tres entidades: empresas (*fsize*, *ncops*), trabajadores (*wage*, *risk-aversion*, *tag*, *tolerance*, *my-union* y estado: en calma, activo o despedido) y sindicatos. Sin espacio con significado sustantivo. Un tick es una ronda de decisión.
+3. Procesos y programación temporal: cada tick: retornar despedidos, formar sindicatos, decidir huelga, reprimir y registrar. La formación sindical es secuencial, en orden aleatorio; la decisión de huelga es sincrónica. No hay criterio de detención: se corre un número fijo de ticks.
+4. Conceptos de diseño: emergen los patrones de huelga y la estructura sindical. No hay aprendizaje ni maximización explícita. Percepción limitada a la propia empresa. Azar en tamaños, atributos, sindicatos iniciales, afiliación, apoyo de grupo, duración del despido y orden de ejecución.
+5. Inicialización: 100 empresas cuyo tamaño sigue una distribución lognormal, *fsize* = max(1, round(exp(*x*))), con *x* normal de media 2,5 y desviación 1,2. Esto genera muchas empresas pequeñas y pocas muy grandes: la mediana es cercana a 12 trabajadores, la media cercana a 25 y solo alrededor del 12% supera los 50 (unos 2.500 trabajadores en total). Los trabajadores tienen atributos aleatorios y el salario escalado por *wage-dispersion*. Nadie parte en huelga, afiliado ni despedido; el 30% de las empresas parte con un sindicato.
+6. Datos de entrada: ninguno. El modelo no lee datos externos. Las distribuciones y la constante de riesgo vienen de @kim_computational_2011 y el cuórum, del art. 227 del Código del Trabajo.
+7. Submodelos:
+   - *afiliar*: probabilidad *base-aff* · min(1, *fsize*/30); fundar exige cuórum (25 trabajadores y 10% si hay más de 50; 8 y 50% si hay 50 o menos).
+   - *agravio*: 1 − exp(*D*/*grievance-scale*) si el salario está bajo el promedio de la empresa.
+   - *riesgo*: *risk-aversion* · *P* · (1 − *union-protection* si está afiliado).
+   - *huelga*: se activa si agravio − riesgo > *threshold* y, con probabilidad *tagging*, hay apoyo de grupo.
+   - *reprimir*: cada agente despide a un huelguista por hasta *max-layoff* ticks.
+
 
 # Resultados
  Media y dispersión por configuración, con un gráfico que
