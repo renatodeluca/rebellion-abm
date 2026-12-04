@@ -1,4 +1,4 @@
-# ABM en base al modelo de Wright
+# ABM en base al Modelo de Protestas.
 
 En el siguiente repositorio se encuentra un modelo basado en agentes (ABM), realizado en el software [NetLogo](https://www.netlogo.org/) en el marco del curso "Introducción a la Ciencia Social Computacional", realizado por el [Dr. Mauricio Salgado](https://facso.uchile.cl/sociologia/cuerpo-academico/mauricio-salgado)
 
@@ -7,7 +7,7 @@ El trabajo ha sido realizado por
 - Renato De Luca Escobar
 - Elena Yañez Rodríguez
 
-El modelo intenta aplicar el mecanismo formulado por Wright (2005).
+El modelo intenta aplicar el mecanismo formulado por Kim y Hanneman (2011)
 
 ## Working tree
 
@@ -59,4 +59,4 @@ El trabajo se almacena en el siguiente enlace de [GitHub](https://github.com/ren
 
 # Referencias
 
-Wright, I. (2005). The Social Architecture of Capitalism.Physica A: Statistical Mechanics and Its Applica-tions,346(3-4), 589-620.https://doi.org/10.1016/j.physa.2004.08.0062
+Kim, J., & Hanneman, R. (2011). A Computational Model of Worker Protest.Journal of Artificial Socie-ties and Social Simulation,14(3), 1.https://doi.org/10.18564/jasss.1770
