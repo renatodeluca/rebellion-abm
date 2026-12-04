@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="false">
+  <code><![CDATA[;; HUELGAS (nucleo: Kim & Hanneman 2011, JASSS 14(3) 1, "A Computational Model of Worker Protest")
+;; + formacion sindical con cuorum (art. 227 Codigo del Trabajo) como capa de contexto.
+;; Adaptacion: el "vecindario" local de K&H es la empresa (compañeros de trabajo).
+
+globals [
+  events        ;; numero de episodios de huelga (K&H: event frequency)
+  max-peak      ;; maximo de huelguistas simultaneos
+  sum-active    ;; suma de huelguistas por tick
+  protest-ticks ;; ticks con al menos un huelguista
+  in-event?
+  active-count
+]
+
+breed [firms firm]
+breed [workers worker]
+breed [unions union]
+
+firms-own [fsize ncops staff]
+workers-own [
+  my-firm my-union wage
+  tag tolerance risk-aversion
+  active? next-active? jail-term
+]
+unions-own [owner-firm]
+
+to setup
+  clear-all
+  set events 0
+  set max-peak 0
+  set sum-active 0
+  set protest-ticks 0
+  set in-event? false
+  set active-count 0
+
+  create-firms n-firms [
+    set fsize max list 1 round (exp (random-normal 2.5 1.2))
+    set ncops round (fsize * cop-ratio)   ;; agentes coercitivos (empleador/Estado) en la empresa
+    set shape "default"
+    set color gray
+    setxy random-xcor random-ycor
+  ]
+
+  ask firms [
+    hatch-workers fsize [
+      set my-firm myself
+      set my-union nobody
+      ;; K&H: salario ~ WD * N(0.5, 0.167), minimo 0
+      set wage max list 0 (wage-dispersion * random-normal 0.5 0.167)
+      set tag random-float 1
+      set tolerance random-normal 0.5 0.167
+      set risk-aversion max list 0 (random-normal 0.5 0.167)
+      set active? false
+      set next-active? false
+      set jail-term 0
+      set shape "default"
+      set color white
+      move-to myself
+    ]
+    set staff workers with [my-firm = myself]
+  ]
+
+  ;; sindicatos iniciales (con cuorum si quorum-rules? esta activo)
+  ask firms [
+    if random-float 1 < init-union-share [
+      ask one-of staff [ let ok found-union? self myself ]
+    ]
+  ]
+
+  reset-ticks
+end
+
+to go
+  ;; despedidos (laid-off) avanzan hacia su retorno
+  ask workers with [jail-term > 0] [ set jail-term jail-term - 1 ]
+
+  ;; 1. formacion sindical
+  ask workers with [my-union = nobody and jail-term = 0] [ try-affiliate ]
+
+  ;; 2. decision de huelga (actualizacion sincronica, como en K&H)
+  ask workers [
+    ifelse jail-term = 0 [ decide ] [ set next-active? false ]
+  ]
+  ask workers [ set active? next-active? ]
+
+  ;; 3. represion: cada agente coercitivo despide a un huelguista de su empresa
+  ask firms [ repress ]
+
+  record-metrics
+  update-colors
+  tick
+end
+
+;; ---------- nucleo K&H: agravio, riesgo y decision ----------
+;; Agravio por privacion relativa: 0 si gana sobre el promedio local; crece rapido
+;; con desviaciones pequeñas y mas lento despues (Kim & Hanneman 2011, ec. 1).
+;; NOTA: la forma exacta de la ec. 1 es una imagen en el paper; aqui G = 1 - exp(D/escala),
+;; con escala calibrada para aproximar los agravios medios de su Tabla 1.
+to-report my-grievance
+  let present ([staff] of my-firm) with [jail-term = 0]
+  let d wage - mean [wage] of present
+  report ifelse-value d >= 0 [ 0 ] [ 1 - exp (d / grievance-scale) ]
+end
+
+to decide
+  let present ([staff] of my-firm) with [jail-term = 0]
+  let mates other present
+  let g my-grievance
+
+  ;; riesgo neto = aversion al riesgo x prob. estimada de despido
+  let c [ncops] of my-firm
+  let a 1 + count mates with [active?]
+  let p 1 - exp (0 - 2.3 * floor (c / a))
+  let r risk-aversion * p
+  ;; EXTENSION (no esta en K&H): la afiliacion sindical protege
+  if my-union != nobody [ set r r * (1 - union-protection) ]
+
+  ;; apoyo del grupo (tags): con probabilidad tagging %, exige mas "nosotros" que "ellos"
+  let support? true
+  if random 100 < tagging [
+    let tolerant mates with [abs (tag - [tag] of myself) <= [tolerance] of myself]
+    set support? (count tolerant >= count mates - count tolerant)
+  ]
+
+  set next-active? ((g - r) > threshold) and support?
+end
+
+to repress
+  let act staff with [active?]
+  ask n-of (min list ncops count act) act [
+    set active? false
+    set jail-term random max-layoff
+  ]
+end
+
+;; ---------- metricas de huelga (K&H: frecuencia, fuerza, duracion) ----------
+to record-metrics
+  set active-count count workers with [active?]
+  set sum-active sum-active + active-count
+  ifelse active-count > 0 [
+    set protest-ticks protest-ticks + 1
+    if not in-event? [ set events events + 1  set in-event? true ]
+    if active-count > max-peak [ set max-peak active-count ]
+  ] [
+    set in-event? false
+  ]
+end
+
+to update-colors
+  ask workers [
+    ifelse jail-term > 0 [ set color black ]
+    [ ifelse active? [ set color red ] [ set color white ] ]
+  ]
+end
+
+;; ---------- formacion sindical (con cuorum) ----------
+to try-affiliate
+  let f my-firm
+  let p base-aff * min list 1 ([fsize] of f / 30)
+  if random-float 1 < p [
+    let local-u unions with [owner-firm = f]
+    let k count local-u
+    ifelse k = 0 [
+      if random-float 1 < base-create [
+        let ok found-union? self f
+      ]
+    ] [
+      ifelse random-float 1 < base-create * imitation * k
+        [ if not found-union? self f [ set my-union one-of local-u ] ]
+        [ set my-union one-of local-u ]
+    ]
+  ]
+end
+
+;; Cuorum de constitucion 
+;;  - mas de 50 trabajadores: 25 que representen al menos el 10 %
+;;  - 50 o menos: 8 que representen al menos el 50 %
+to-report quorum-for [nf]
+  report ifelse-value nf > 50
+    [ max list 25 ceiling (nf / 10) ]
+    [ max list 8 ceiling (nf / 2) ]
+end
+
+to-report max-unions-possible [nf]
+  report floor (nf / quorum-for nf)
+end
+
+;; Lo llama un trabajador sin sindicato: funda uno si hay suficientes
+;; trabajadores sin sindicato en su empresa para alcanzar el cuorum
+to-report found-union? [w f]
+  let q ifelse-value quorum-rules? [ quorum-for [fsize] of f ] [ 1 ]
+  let pool ([staff] of f) with [my-union = nobody and self != w]
+  if count pool < q - 1 [ report false ]
+  let u nobody
+  hatch-unions 1 [
+    set owner-firm f
+    set shape "default"
+    set color red
+    move-to f
+    set u self
+  ]
+  ask w [ set my-union u ]
+  ask n-of (q - 1) pool [ set my-union u ]
+  report true
+end
+
+;; ---------- indicadores ----------
+to-report avg-strength
+  report ifelse-value ticks > 0 [ sum-active / ticks ] [ 0 ]
+end
+
+to-report avg-duration
+  report ifelse-value ticks > 0 [ protest-ticks / ticks ] [ 0 ]
+end
+
+to-report firms-on-strike
+  report count firms with [any? staff with [active?]]
+end
+
+to-report mean-grievance
+  let present workers with [jail-term = 0]
+  report ifelse-value any? present [ mean [my-grievance] of present ] [ 0 ]
+end
+
+to-report n-unions
+  report count unions
+end
+
+to-report density
+  report ifelse-value count workers > 0
+    [ count workers with [my-union != nobody] / count workers ]
+    [ 0 ]
+end
+
+;; Verificacion: con cuorum activo debe ser siempre 0
+to-report cap-violations
+  report count firms with [count unions with [owner-firm = myself] > max-unions-possible fsize]
+end]]></code>
+  <widgets>
+    <view x="210" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="-16" height="433" showTickCounter="true" patchSize="13.0" fontSize="10" wrappingAllowedY="true" width="433" tickCounterLabel="ticks" maxPycor="16" updateMode="0" maxPxcor="16" minPxcor="-16"></view>
+    <button x="10" y="10" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="75" display="setup">setup</button>
+    <button x="10" y="55" height="40" disableUntilTicks="false" forever="true" kind="Observer" width="75" display="go">go</button>
+    <slider x="10" step="0.5" y="109" max="5" width="190" display="wage-dispersion" height="50" min="1" direction="Horizontal" default="2.0" variable="wage-dispersion"></slider>
+    <slider x="10" step="20" y="164" max="100" width="190" display="tagging" height="50" min="0" direction="Horizontal" default="40.0" variable="tagging"></slider>
+    <slider x="10" step="0.01" y="219" max="0.3" width="190" display="cop-ratio" height="50" min="0" direction="Horizontal" default="0.1" variable="cop-ratio"></slider>
+    <slider x="10" step="1" y="274" max="50" width="190" display="max-layoff" height="50" min="1" direction="Horizontal" default="26.0" variable="max-layoff"></slider>
+    <slider x="10" step="0.05" y="329" max="0.5" width="190" display="threshold" height="50" min="0" direction="Horizontal" default="0.2" variable="threshold"></slider>
+    <slider x="10" step="0.5" y="384" max="5" width="190" display="grievance-scale" height="50" min="0.5" direction="Horizontal" default="0.5" variable="grievance-scale"></slider>
+    <slider x="10" step="0.1" y="439" max="1" width="190" display="union-protection" height="50" min="0" direction="Horizontal" default="0.2" variable="union-protection"></slider>
+    <slider x="10" step="10" y="494" max="300" width="190" display="n-firms" height="50" min="10" direction="Horizontal" default="40.0" variable="n-firms"></slider>
+    <slider x="10" step="0.01" y="549" max="0.5" width="190" display="base-aff" height="50" min="0" direction="Horizontal" default="0.05" variable="base-aff"></slider>
+    <slider x="10" step="0.05" y="604" max="1" width="190" display="base-create" height="50" min="0" direction="Horizontal" default="0.1" variable="base-create"></slider>
+    <slider x="10" step="0.1" y="659" max="2" width="190" display="imitation" height="50" min="0" direction="Horizontal" default="0.6" variable="imitation"></slider>
+    <slider x="10" step="0.05" y="714" max="1" width="190" display="init-union-share" height="50" min="0" direction="Horizontal" default="0.3" variable="init-union-share"></slider>
+    <switch x="10" y="769" height="40" on="true" variable="quorum-rules?" width="190" display="quorum-rules?"></switch>
+    <monitor x="660" precision="3" y="10" height="60" fontSize="11" width="200" display="active-count">active-count</monitor>
+    <monitor x="660" precision="3" y="75" height="60" fontSize="11" width="200" display="events">events</monitor>
+    <monitor x="660" precision="3" y="140" height="60" fontSize="11" width="200" display="max-peak">max-peak</monitor>
+    <monitor x="660" precision="3" y="205" height="60" fontSize="11" width="200" display="avg-strength">avg-strength</monitor>
+    <monitor x="660" precision="3" y="270" height="60" fontSize="11" width="200" display="avg-duration">avg-duration</monitor>
+    <monitor x="660" precision="3" y="335" height="60" fontSize="11" width="200" display="firms-on-strike">firms-on-strike</monitor>
+    <monitor x="660" precision="3" y="400" height="60" fontSize="11" width="200" display="mean-grievance">mean-grievance</monitor>
+    <monitor x="660" precision="3" y="465" height="60" fontSize="11" width="200" display="density">density</monitor>
+    <monitor x="660" precision="3" y="530" height="60" fontSize="11" width="200" display="n-unions">n-unions</monitor>
+    <monitor x="660" precision="3" y="595" height="60" fontSize="11" width="200" display="cap-violations">cap-violations</monitor>
+    <plot x="210" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="huelguistas" y="455" xMin="0.0" height="185" legend="false" xMax="10.0" yMin="0.0" width="440" xAxis="ticks" display="Huelguistas activos por tick">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="activos" color="-2674135" legend="true">
+        <setup></setup>
+        <update>plot active-count</update>
+      </pen>
+    </plot>
+  </widgets>
+  <info><![CDATA[## QUE ES
+
+Modelo de huelgas basado en Kim & Hanneman (2011), "A Computational Model of
+Worker Protest", JASSS 14(3) 1 (extension del modelo Rebellion de Epstein 2002).
+
+- Agravio: privacion relativa (salario propio vs promedio de los compañeros de empresa).
+- Riesgo: aversion al riesgo x probabilidad de despido, segun agentes coercitivos
+  (cop-ratio) por huelguista activo en la empresa.
+- Decision: se declara en huelga si agravio - riesgo neto > threshold.
+- tagging: % de trabajadores que ademas exigen mas "nosotros" que "ellos" (tags).
+- Despidos: los huelguistas arrestados vuelven tras un periodo al azar (max-layoff).
+- Metricas K&H: episodios (events), pico maximo, fuerza media y duracion media.
+
+Capa propia (no esta en K&H): formacion sindical con cuorum del art. 227, y
+union-protection (los afiliados perciben menos riesgo; 0 = K&H puro).
+
+## COMO USARLO
+
+setup, luego go. Comparar wage-dispersion 2 vs 4 (el resultado central de K&H:
+mas desigualdad salarial, mas huelgas, mas intensas y persistentes).]]></info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <previewCommands>setup repeat 75 [ go ]</previewCommands>
+  <experiments>
+    <experiment name="experiment" repetitions="10" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="300">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>events</metric>
+        <metric>max-peak</metric>
+        <metric>avg-strength</metric>
+        <metric>avg-duration</metric>
+        <metric>firms-on-strike</metric>
+        <metric>mean-grievance</metric>
+        <metric>n-unions</metric>
+        <metric>density</metric>
+        <metric><![CDATA[count workers with [jail-term > 0]]]></metric>
+        <metric>cap-violations</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="n-firms">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="wage-dispersion">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="grievance-scale">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="threshold">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="cop-ratio" first="0.05" step="0.05" last="0.2"></steppedValueSet>
+        <enumeratedValueSet variable="max-layoff">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="tagging">
+          <value value="35"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="union-protection" first="0" step="0.25" last="0.75"></steppedValueSet>
+        <enumeratedValueSet variable="init-union-share">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="base-aff">
+          <value value="0.05"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="base-create">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="imitation">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="quorum-rules?">
+          <value value="true"></value>
+          <value value="false"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="experiment 2" repetitions="10" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="300">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>events</metric>
+        <metric>max-peak</metric>
+        <metric>avg-strength</metric>
+        <metric>avg-duration</metric>
+        <metric>firms-on-strike</metric>
+        <metric>mean-grievance</metric>
+        <metric>n-unions</metric>
+        <metric>density</metric>
+        <metric><![CDATA[count workers with [jail-term > 0]]]></metric>
+        <metric>cap-violations</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="n-firms">
+          <value value="30"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="wage-dispersion">
+          <value value="0.5"></value>
+          <value value="1.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="grievance-scale">
+          <value value="0.25"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="threshold">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cop-ratio">
+          <value value="0.15"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="max-layoff">
+          <value value="20"></value>
+        </enumeratedValueSet>
+        <steppedValueSet variable="tagging" first="0" step="50" last="100"></steppedValueSet>
+        <enumeratedValueSet variable="union-protection">
+          <value value="0"></value>
+          <value value="0.55"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="init-union-share">
+          <value value="0.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="base-aff">
+          <value value="0.05"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="base-create">
+          <value value="0.1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="imitation">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="quorum-rules?">
+          <value value="true"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+  </experiments>
+</model>
