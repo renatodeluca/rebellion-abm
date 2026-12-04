@@ -26,32 +26,32 @@ execute:
 
 # Punto de Partida 
 
-Este trabajo se basa en el mecanismo propuesto por @wright_social_2005. El autor, realiza una simulación de agentes que busca reproducir ciertas regularidades estadísticas del capitalismo usando la relación capitalistas-trabajadores y la circulación de dinero.
+Este trabajo se basa en el modelo propuesto por @kim_computational_2011, quienes desarrollan una simulación basada en agentes sobre protesta de trabajadores. El modelo extiende el de violencia civil de @epstein_modeling_2002 (versión *Rebellion* de NetLogo, @wilensky_netlogo_2004) e incorpora dos elementos adicionales. En primer lugar, el agravio generado por la desigualdad salarial local y en segundo lugar la identidad de grupo, entendida como la percepción de similitud entre vecinos. El objetivo es reproducir patrones de protesta (ritmo, frecuencia, intensidad y duración) a partir de reglas locales simples.
+
 
 Su modelo se compone de:
 
-- "N" actores (1.000 en el artículo) que representan a capitalistas y trabajadores.
-- Cantidad fija de dinero "M" (100.000 monedas).
+- Una grilla toroidal de 20 x 20 con trabajadores (densidad 70%) y agentes coercitivos (densidad 4%) que arrestan a los trabajadores que protestan activamente.
+- Un radio de visión de 6 celdas, donde los agentes solo conocen lo que ocurre en su entorno inmediato.
 
-En este sentido, cada actor tiene dos atributos, uno que indica cuanto dinero tiene y otro que indica quién es su empleador. A partir de estos atributos, surgen tres clases, que no son fijas y van cambiando a lo largo del tiempo:
+CCada trabajador tiene cuatro atributos que no cambian durante la simulación: un salario, una aversión al riesgo, una etiqueta (marcador observable de tipo cultural o étnico) y una tolerancia a la diferencia de etiquetas. Los tres primeros siguen distribuciones centradas en 0,5, y la etiqueta es uniforme entre 0 y 1. La dispersión de los salarios se controla con un parámetro (*WD*) que se mantiene constante dentro de cada corrida y varía entre corridas.
 
-- Capitalistas: aquellos que tienen al menos un trabajador a su cargo.
-- Trabajadores: aquellos que tienen un empleador.
-- Desempleados: aquellos que no tienen un empleador ni empleados
+En cada momento, un trabajador puede estar en uno de tres estados: en calma, activo (protestando) o despedido (equivalente a la cárcel en el modelo de Epstein).
 
-Además, el modelo consta de cinco reglas que determinan el comportamiento de los agentes y la evolución del sistema:
+Las reglas que determinan el comportamiento de los agentes son las siguientes:
 
-1) Contratación (H1): Si el actor está desempleado, busca empleador. Los empleadores escogen con probabilidad proporcional a su dinero, y el elegido contrata solo si tiene más que el salario medio. Además, dos desempelados pueden formar una empresa nueva.
-2) Gasto (E1): Otro actor gasta al azar una fracción aleatoria de su dinero, que va a un fondo común de valor de mercado por el que compiten las empresas.
-3) Venta (M1): Si el actor pertenece a una empresa, extrae una parte aleatoria de ese fondo para el capitalista. Una empresa con más empleados muestrea el mercado más veces, y por lo tanto, de allí proviene su ingreso (ley del valor).
-4) Despido (F1): Si el capitalista no tiene el dinero suficiente para pagar el salario, despide a un trabajador al azar. Si despide a todos, la empresa desaparece.
-5) Pago de salarios (W1): El capitalista paga a cada empleado un salario aleatorio entre 10 a 90 monedas.
+1) Movimiento: al inicio de cada ronda, los trabajadores no despedidos y los agentes coercitivos se mueven a cualquier celda vacía dentro de su radio de visión.
+2) Agravio: depende de la privación relativa, es decir, de cuánto menos gana el trabajador respecto del promedio de su entorno. El agravio es asimétrico: quien gana igual o más que su vecindario no tiene agravio.
+3) Riesgo neto: combina la aversión al riesgo del trabajador con la probabilidad estimada de ser arrestado, que aumenta con la proporción de agentes coercitivos respecto de los trabajadores activos en su vecindario.
+4) Decisión de protestar: el trabajador se activa si la diferencia entre su agravio y su riesgo neto supera un umbral fijo ($G - NR > 0{,}1$).
+5) Apoyo de grupo: el trabajador considera a otro como parte de su endogrupo si la diferencia entre sus etiquetas no supera su tolerancia ($|t_i - t_j| \leq T_i$). Cuando evalúa el apoyo de grupo, además de la regla anterior, solo se activa si tiene al menos tantos vecinos endogrupo como exogrupo. Un parámetro (0% a 100%) define qué proporción de trabajadores, en promedio por ronda, aplica este criterio adicional.
+6) Despido: los trabajadores activos que son arrestados quedan despedidos por un periodo aleatorio y luego regresan con los mismos atributos.
 
-Cabe recalcar que un mes son N pasos y un año son 12 meses. En este sentido, el modelo es una mezcla de restricciones, pues nadie decide racionalmente, ya que, cada actor elige al azar entre lo que su clase y su dinero le permitan.
+Cabe recalcar que los agentes son seleccionados al azar, sin un orden de ejecución particular, y que son racionalmente limitados: ninguno conoce el estado global del sistema y todos calculan costos y beneficios solo a partir de su vecindario.
 
-El modelo de @wright_social_2005, parte de la distinción de @marx_contribucion_1981 entre fuerzas de producción y relaciones de producción. Este enfoque abstrae por completo las fuerzas de producción (mercancías y técnica) y retiene solo las relaciones. Aún así, reproduce muchas regularidades empíricas del capitalismo. La conclusión de @wright_social_2005 es que las regularidades dependen de rasgos estructurales muy generales, rechazando la idea de las subjetividades psicológicas individuales y también los aspectos técnicos.
 
-A partir del modelo propuesto por @wright_social_2005, se busca responder la pregunta: **LLENAR**
+A partir del modelo propuesto por @kim_computational_2011, se busca responder la pregunta: **LLENAR**
+
 
 Para esquematizar el modelo, se propone el uso del esquema de barco de @coleman_foundations_1990, donde se identifican cuatro transiciones. La primera transición va de lo macro a lo micro y corresponde al mecanismo situacional, es decir, las condiciones estructurales (A) moldean el contexto, los incentivos, los recursos y las creencias de los individuos (B). La segunda transición va de lo micro a lo micro y corresponde al mecanismo de formación de la acción, en este sentido, a partir de esas condiciones, los individuos deciden y actúan (C), es decir, las condiciones individuales (B) se traducen en acciones o resultados individuales (C). La tercera transición va de lo micro a lo macro y corresponde al mecanismo de transformación, las acciones individuales se agregan o se combinan y producen un resultado colectivo (D). Por último, la cuarta transición es la relación macro-macro. En este caso, un fenómeno macro A se asocia con un fenómeno macro B posterior (D). Para @coleman_foundations_1990, esta relación sólo se explica completamente al pasar por las tres transiciones anteriores. Todo esto se refleja en el esquema a continuación:
 
