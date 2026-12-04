@@ -6,6 +6,7 @@
 library(tidyverse)
 
 set.seed(123)
+
 dir.create("output", showWarnings = FALSE)
 
 # cargar dato

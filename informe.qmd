@@ -31,31 +31,34 @@ pregunta, lo que hicieron y lo que encontraron.
 
 # Punto de Partida 
 
-Este trabajo se basa en el modelo propuesto por @kim_computational_2011, quienes desarrollan una simulación basada en agentes sobre protesta de trabajadores. El modelo extiende el de violencia civil de @epstein_modeling_2002 (versión *Rebellion* de NetLogo, @wilensky_netlogo_2004) e incorpora dos elementos adicionales. En primer lugar, el agravio generado por la desigualdad salarial local y en segundo lugar la identidad de grupo, entendida como la percepción de similitud entre vecinos. El objetivo es reproducir patrones de protesta (ritmo, frecuencia, intensidad y duración) a partir de reglas locales simples.
+Este trabajo se basa en el modelo propuesto por @kim_computational_2011, quienes desarrollan una simulación basada en agentes sobre protesta de trabajadores. El modelo extiende el de violencia civil de @epstein_modeling_2002 (versión *Rebellion* de NetLogo, @wilensky_netlogo_2004) e incorpora dos elementos adicionales. En primer lugar, el agravio generado por la desigualdad salarial local y en segundo lugar la identidad de grupo, entendida como la percepción de similitud entre vecinos. El objetivo es reproducir patrones de protesta (ritmo, frecuencia, intensidad y duración) a partir de reglas locales simples. 
+
+El modelo utilizado parte del de @kim_computational_2011 y le añade una capa sindical de diseño propio, basada en las reglas de constitución de sindicatos de empresa del Código del Trabajo chileno (art. 227). Los sindicatos no alteran el agravio, sino que moderan el riesgo percibido: los afiliados estiman una probabilidad menor de ser despedidos.
 
 
 Su modelo se compone de:
 
-- Una grilla toroidal de 20 x 20 con trabajadores (densidad 70%) y agentes coercitivos (densidad 4%) que arrestan a los trabajadores que protestan activamente.
-- Un radio de visión de 6 celdas, donde los agentes solo conocen lo que ocurre en su entorno inmediato.
+- **Empresas**, cuyo tamaño sigue una distribución lognormal. Cada empresa contiene tantos trabajadores como su tamaño y un número de agentes coercitivos (empleador o Estado) proporcional a él.
+- **Trabajadores**, que pertenecen a una única empresa y no se desplazan. Su única información es lo que ocurre dentro de su empresa: no conocen el estado global del sistema y calculan costos y beneficios solo a partir de sus compañeros.
+- **Sindicatos de empresa**, que se forman durante la simulación a partir de la afiliación de los trabajadores.
 
-CCada trabajador tiene cuatro atributos que no cambian durante la simulación: un salario, una aversión al riesgo, una etiqueta (marcador observable de tipo cultural o étnico) y una tolerancia a la diferencia de etiquetas. Los tres primeros siguen distribuciones centradas en 0,5, y la etiqueta es uniforme entre 0 y 1. La dispersión de los salarios se controla con un parámetro (*WD*) que se mantiene constante dentro de cada corrida y varía entre corridas.
+Cada trabajador tiene atributos fijos durante la simulación: un salario, una aversión al riesgo, una etiqueta (marcador observable de tipo cultural o étnico) y una tolerancia a la diferencia de etiquetas. El salario es $w_i = WD \cdot \max(0, z)$ con $z \sim N(0{,}5;\ 0{,}167)$, la aversión al riesgo y la tolerancia siguen distribuciones normales centradas en 0,5, y la etiqueta es uniforme entre 0 y 1. La dispersión salarial se controla con un parámetro (*WD*) que se mantiene constante dentro de cada corrida y varía entre corridas. A diferencia de esos atributos, la afiliación sindical sí cambia durante la simulación.
 
-En cada momento, un trabajador puede estar en uno de tres estados: en calma, activo (protestando) o despedido (equivalente a la cárcel en el modelo de Epstein).
+En cada momento, un trabajador puede estar en uno de tres estados: en calma, activo (en huelga) o despedido. Los despedidos no participan de la decisión de huelga ni de la formación sindical hasta regresar.
 
 Las reglas que determinan el comportamiento de los agentes son las siguientes:
 
-1) Movimiento: al inicio de cada ronda, los trabajadores no despedidos y los agentes coercitivos se mueven a cualquier celda vacía dentro de su radio de visión.
-2) Agravio: depende de la privación relativa, es decir, de cuánto menos gana el trabajador respecto del promedio de su entorno. El agravio es asimétrico: quien gana igual o más que su vecindario no tiene agravio.
-3) Riesgo neto: combina la aversión al riesgo del trabajador con la probabilidad estimada de ser arrestado, que aumenta con la proporción de agentes coercitivos respecto de los trabajadores activos en su vecindario.
-4) Decisión de protestar: el trabajador se activa si la diferencia entre su agravio y su riesgo neto supera un umbral fijo ($G - NR > 0{,}1$).
-5) Apoyo de grupo: el trabajador considera a otro como parte de su endogrupo si la diferencia entre sus etiquetas no supera su tolerancia ($|t_i - t_j| \leq T_i$). Cuando evalúa el apoyo de grupo, además de la regla anterior, solo se activa si tiene al menos tantos vecinos endogrupo como exogrupo. Un parámetro (0% a 100%) define qué proporción de trabajadores, en promedio por ronda, aplica este criterio adicional.
-6) Despido: los trabajadores activos que son arrestados quedan despedidos por un periodo aleatorio y luego regresan con los mismos atributos.
+1. Retorno: los trabajadores despedidos reducen en una unidad el tiempo que les queda de despido.
+2. Formación sindical: cada trabajador sin sindicato ni despido intenta afiliarse con probabilidad $p = \texttt{base-aff} \cdot \min(1, \texttt{fsize}/30)$. Si lo intenta y su empresa no tiene sindicatos, intenta fundar uno; si ya existen sindicatos, intenta fundar uno nuevo y, en caso contrario, se une a uno de ellos al azar. Fundar un sindicato solo es posible si se alcanza el cuórum; si no, el trabajador se une a uno existente cuando lo hay, y de lo contrario queda sin afiliar.
+3. Agravio: depende de la privación relativa, es decir, de cuánto menos gana el trabajador respecto del promedio de su entorno. El agravio es asimétrico: quien gana igual o más que su vecindario no tiene agravio.
+4. Riesgo neto: combina la aversión al riesgo del trabajador con la probabilidad estimada de despido, $NR_i = \texttt{risk-aversion}_i \cdot P_i \cdot (1 - \texttt{union-protection} \cdot s_i)$. La probabilidad aumenta con la proporción de agentes coercitivos respecto de los trabajadores activos de la empresa. Si el trabajador está afiliado a un sindicato, de modo que la afiliación reduce el riesgo percibido en una fracción $\texttt{union-protection}$.
+5. Decisión de protestar: 6. Decisión de protestar: el trabajador se activa si la diferencia entre su agravio y su riesgo neto supera un umbral fijo ($G - NR > 0{,}1$). Todos los trabajadores deciden sobre el mismo estado de la ronda y luego se actualizan a la vez.
+6. Apoyo de grupo: el trabajador considera a otro como parte de su endogrupo si la diferencia entre sus etiquetas no supera su tolerancia ($|t_i - t_j| \leq T_i$). Cuando evalúa el apoyo de grupo, además de la regla anterior, solo se activa si tiene al menos tantos vecinos endogrupo como exogrupo. Un parámetro (0% a 100%) define qué proporción de trabajadores, en promedio por ronda, aplica este criterio adicional.
+7. Despido: los trabajadores activos que son arrestados quedan despedidos por un periodo aleatorio y luego regresan con los mismos atributos.
 
-Cabe recalcar que los agentes son seleccionados al azar, sin un orden de ejecución particular, y que son racionalmente limitados: ninguno conoce el estado global del sistema y todos calculan costos y beneficios solo a partir de su vecindario.
+Cabe recalcar que los agentes no conocen el estado global del sistema y todos calculan costos y beneficios solo a partir de lo que ocurre en su empresa. La decisión de huelga es sincrónica, ya que todos los trabajadores deciden sobre el mismo estado de la ronda antes de actualizarse, mientras que la afiliación sindical se procesa de forma secuencial en orden aleatorio, de modo que cada decisión puede alterar las condiciones de las siguientes.
 
-
-A partir del modelo propuesto por @kim_computational_2011, se busca responder la pregunta: **LLENAR**
+A partir del modelo propuesto por @kim_computational_2011, se busca responder: ¿mediante qué mecanismos la desigualdad salarial se traduce en huelgas, y cómo alteran ese proceso las reglas de formación de sindicatos y la protección sindical? En particular, ¿en qué medida el cuórum, al limitar qué trabajadores pueden constituir sindicato según el tamaño de su empresa , reduce el riesgo percibido de despido de los afiliados y, al agregarse, cambia la frecuencia, intensidad y duración de las huelgas?
 
 
 # Mecanismo
@@ -170,5 +173,7 @@ loaded via a namespace (and not attached):
 ## B. Declaración de intenciones
 
 Renato De Luca: Creación y orden del repositorio, explicación del mecanismo, redacción del QMD y análisis en R.
+
+Elena Yáñez Rodríguez: modificaciónn del modelo original, explicacion del mecanismo
 
 ## C. Declaración de IAg
