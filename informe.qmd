@@ -24,6 +24,11 @@ execute:
   echo: false
 ---
 
+# Portada y resumen. 
+Título, integrantes, enfoque elegido y un resumen de hasta 150 palabras con la
+pregunta, lo que hicieron y lo que encontraron.
+
+
 # Punto de Partida 
 
 Este trabajo se basa en el modelo propuesto por @kim_computational_2011, quienes desarrollan una simulación basada en agentes sobre protesta de trabajadores. El modelo extiende el de violencia civil de @epstein_modeling_2002 (versión *Rebellion* de NetLogo, @wilensky_netlogo_2004) e incorpora dos elementos adicionales. En primer lugar, el agravio generado por la desigualdad salarial local y en segundo lugar la identidad de grupo, entendida como la percepción de similitud entre vecinos. El objetivo es reproducir patrones de protesta (ritmo, frecuencia, intensidad y duración) a partir de reglas locales simples.
@@ -53,30 +58,22 @@ Cabe recalcar que los agentes son seleccionados al azar, sin un orden de ejecuci
 A partir del modelo propuesto por @kim_computational_2011, se busca responder la pregunta: **LLENAR**
 
 
+# Mecanismo
+
 Para esquematizar el modelo, se propone el uso del esquema de barco de @coleman_foundations_1990, donde se identifican cuatro transiciones. La primera transición va de lo macro a lo micro y corresponde al mecanismo situacional, es decir, las condiciones estructurales (A) moldean el contexto, los incentivos, los recursos y las creencias de los individuos (B). La segunda transición va de lo micro a lo micro y corresponde al mecanismo de formación de la acción, en este sentido, a partir de esas condiciones, los individuos deciden y actúan (C), es decir, las condiciones individuales (B) se traducen en acciones o resultados individuales (C). La tercera transición va de lo micro a lo macro y corresponde al mecanismo de transformación, las acciones individuales se agregan o se combinan y producen un resultado colectivo (D). Por último, la cuarta transición es la relación macro-macro. En este caso, un fenómeno macro A se asocia con un fenómeno macro B posterior (D). Para @coleman_foundations_1990, esta relación sólo se explica completamente al pasar por las tres transiciones anteriores. Todo esto se refleja en el esquema a continuación:
 
 
-Una sola pregunta, acotada
-y respondida con la evidencia
-que el proyecto produce.
-Relevancia argumentada con al 
-menos dos referencias, una del
-curso.
 
 
 
 
 ![](input/coleman.png){width=80%}
 
-Mecanismo especificado
-con uno de los dos esquemas (I
-→ M → R o barco de Coleman),
-con actores, acciones o reglas y
-resultado agregado explícitos.
-Identifica el supuesto del que
-más depende la respuesta y lo
-vincula con la literatura.
-
+# Justificación metodológica
+Por qué este enfoque y no el otro. El argumento por descarte es el más difícil y
+el más valioso: si la pregunta es por cómo un patrón agregado emerge de interacciones, el ABM; si es por un discurso
+o por cómo se habla de algo, el análisis de textos. Si su pregunta pide en rigor estimar un efecto causal, reformúlenla
+para que uno de estos dos enfoques pueda responderla. Extensión sugerida: 250 palabras.
 
 # Procedimiento y metodología
 
@@ -103,7 +100,7 @@ obtener los mismos resultados.
  Media y dispersión por configuración, con un gráfico que
 muestre las corridas y no solo el promedio. Análisis en R.
 
-# Reproducibilidad
+# Limitaciones y conclusión
 
 Cumple los mínimos
 del enfoque. Decisiones
@@ -125,11 +122,51 @@ amenazas a la validez propias
 del enfoque. Conclusión del
 tamaño de la evidencia
 
-
 Identifica los riesgos éticos
 concretos del proyecto y cómo
 se abordaron o abordarían
 
+# Consideraciones éticas
 
 # Archivos de Respaldo
 .nlogox, CSV de BehaviorSpace y script de R.
+
+# Anexos
+
+## A. Códigos y Salidas
+
+> sessionInfo()
+R version 4.6.0 (2026-04-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS 27.2.1
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: America/Santiago
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+ [1] lubridate_1.9.5 forcats_1.0.1   stringr_1.6.0   dplyr_1.2.1     purrr_1.2.2     readr_2.2.0     tidyr_1.3.2     tibble_3.3.1   
+ [9] ggplot2_4.0.3   tidyverse_2.0.0 renv_1.2.2     
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.6       compiler_4.6.0     tidyselect_1.2.1   callr_3.7.6        textshaping_1.0.5  systemfonts_1.3.2  scales_1.4.0      
+ [8] yaml_2.3.12        R6_2.6.1           labeling_0.4.3     pak_0.11.1         generics_0.1.4     pillar_1.11.1      RColorBrewer_1.1-3
+[15] tzdb_0.5.0         rlang_1.2.0        stringi_1.8.7      S7_0.2.2           timechange_0.4.0   cli_3.6.6          withr_3.0.2       
+[22] magrittr_2.0.5     ps_1.9.3           grid_4.6.0         processx_3.9.0     hms_1.1.4          lifecycle_1.0.5    vctrs_0.7.3       
+[29] glue_1.8.1         farver_2.1.2       ragg_1.5.2         tools_4.6.0        pkgconfig_2.0.3   
+
+
+## B. Declaración de intenciones
+
+Renato De Luca: Creación y orden del repositorio, explicación del mecanismo, redacción del QMD y análisis en R.
+
+## C. Declaración de IAg
