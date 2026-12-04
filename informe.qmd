@@ -1,5 +1,5 @@
 ---
-title: "ABM en base al modelo de Wright"
+title: "ABM en base al modelo de protestas"
 author:
   - name: Renato De Luca Escobar
   - name: Elena Yañez Rodríguez
@@ -62,12 +62,14 @@ A partir del modelo propuesto por @kim_computational_2011, se busca responder la
 
 Para esquematizar el modelo, se propone el uso del esquema de barco de @coleman_foundations_1990, donde se identifican cuatro transiciones. La primera transición va de lo macro a lo micro y corresponde al mecanismo situacional, es decir, las condiciones estructurales (A) moldean el contexto, los incentivos, los recursos y las creencias de los individuos (B). La segunda transición va de lo micro a lo micro y corresponde al mecanismo de formación de la acción, en este sentido, a partir de esas condiciones, los individuos deciden y actúan (C), es decir, las condiciones individuales (B) se traducen en acciones o resultados individuales (C). La tercera transición va de lo micro a lo macro y corresponde al mecanismo de transformación, las acciones individuales se agregan o se combinan y producen un resultado colectivo (D). Por último, la cuarta transición es la relación macro-macro. En este caso, un fenómeno macro A se asocia con un fenómeno macro B posterior (D). Para @coleman_foundations_1990, esta relación sólo se explica completamente al pasar por las tres transiciones anteriores. Todo esto se refleja en el esquema a continuación:
 
+![](input/coleman1.png){width=80%}
 
 
+En el modelo de protestas de trabajadores de Kim y Hanneman (2011), la primera transición (macro-micro) parte de una configuración estructural (A), caracterizada por distintos niveles de desigualdad salarial y diferenciación étnica y cultural entre los trabajadores. Estas condiciones configuran las microcondiciones (B), donde los trabajadores experimentan agravios relativos a partir de la comparación entre sus salarios y el promedio local, evalúan el riesgo de ser detenidos y desarrollan percepciones de confianza hacia sus compañeros según la similitud grupal. En la segunda transición (micro-micro), esas condiciones se traducen en decisiones individuales de protesta (C); los trabajadores participan cuando su agravio supera el riesgo percibido y, cuando consideran la identificación grupal, perciben suficiente apoyo de compañeros pertenecientes a su propio grupo. En la tercera transición (micro-macro), la agregación de esas decisiones produce patrones colectivos de protesta (D), expresados en su frecuencia, intensidad y duración. Finalmente, la cuarta transición (macro-macro) relaciona las condiciones estructurales iniciales con los resultados colectivos. En este sentido, los autores encuentran que una mayor desigualdad salarial incrementa la frecuencia, intensidad y duración de las protestas, mientras que la diferenciación grupal reduce principalmente su intensidad y duración, con efectos que varían según el nivel de desigualdad. Esto se refleja en el siguiente esquema:
+
+![](input/coleman2.png){width=80%}
 
 
-
-![](input/coleman.png){width=80%}
 
 # Justificación metodológica
 Por qué este enfoque y no el otro. El argumento por descarte es el más difícil y
